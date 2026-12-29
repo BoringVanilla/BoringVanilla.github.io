@@ -3,138 +3,1962 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Midas - Plataforma Jarvis">
-    <title>Jarvis | Midas</title>
+    <meta name="description" content="Guia técnico completo sobre Jarvis e inteligência artificial de voz: arquitetura em tempo real, melhores ferramentas, modelos STT/LLM/TTS e alternativas open source.">
+    <title>Jarvis — Arquitetura, Ferramentas e Modelos para Assistentes de Voz</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0b1020;
-            --bg-gradient: radial-gradient(1200px 600px at 50% -10%, #1a2347, #0b1020);
-            --text: #e6e8ee;
-            --subtext: #9aa0c3;
-            --accent: #4f9bff;
-            --accent-hover: #2563eb;
+            --bg: #080c14;
+            --bg-elevated: #0f1623;
+            --bg-surface: #141d2e;
+            --bg-surface-hover: #1a263c;
+            --border: rgba(148, 163, 184, 0.14);
+            --border-strong: rgba(148, 163, 184, 0.28);
+            --text: #eef2f7;
+            --text-secondary: #a3b1c6;
+            --text-muted: #6e7f99;
+            --accent: #38bdf8;
+            --accent-strong: #0ea5e9;
+            --accent-soft: rgba(56, 189, 248, 0.12);
+            --oss: #34d399;
+            --oss-soft: rgba(52, 211, 153, 0.12);
+            --prop: #f59e0b;
+            --prop-soft: rgba(245, 158, 11, 0.12);
+            --hybrid: #60a5fa;
+            --hybrid-soft: rgba(96, 165, 250, 0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-display: 'Space Grotesk', var(--font-sans);
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+            --max-w: 1180px;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            -webkit-font-smoothing: antialiased;
         }
 
         body {
-            background: var(--bg-gradient);
-            color: var(--text);
-            line-height: 1.6;
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        header {
-            padding: 1.5rem 1.25rem;
-            text-align: center;
-        }
-
-        .logo {
+            line-height: 1.65;
+            background:
+                radial-gradient(900px 460px at 50% -120px, rgba(56, 189, 248, 0.11), transparent 70%),
+                var(--bg);
             color: var(--text);
+        }
+
+        a {
+            color: inherit;
             text-decoration: none;
-            font-weight: 700;
-            font-size: 0.875rem;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            opacity: 0.9;
-            transition: opacity 0.2s ease;
         }
 
-        .logo:hover {
-            opacity: 1;
+        button {
+            font-family: inherit;
+            cursor: pointer;
         }
 
-        main {
-            flex: 1;
+        .container {
+            width: 100%;
+            max-width: var(--max-w);
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background: rgba(8, 12, 20, 0.78);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+            gap: 1.5rem;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1.5px solid var(--accent);
+            display: grid;
+            place-items: center;
+            background: var(--accent-soft);
+        }
+
+        .brand-mark svg {
+            width: 16px;
+            height: 16px;
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.18s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a:focus-visible {
+            color: var(--text);
+            outline: none;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: var(--radius-sm);
+            padding: 0.45rem 0.6rem;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 5.5rem 0 4rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.4rem, 5vw, 4.1rem);
+            line-height: 1.08;
+            letter-spacing: -0.03em;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-lead {
+            color: var(--text-secondary);
+            font-size: clamp(1.02rem, 1.5vw, 1.18rem);
+            max-width: 60ch;
+            margin-bottom: 2rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            text-align: center;
-            padding: 0 1.25rem;
-            gap: 1rem;
+            gap: 0.5rem;
+            padding: 0.78rem 1.35rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.94rem;
+            border: 1px solid transparent;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
         }
 
-        h1 {
-            font-size: clamp(2.5rem, 8vw, 5rem);
-            font-weight: 700;
+        .btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #06101b;
+        }
+
+        .btn-primary:hover {
+            background: #7dd3fc;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text);
+            border-color: var(--border-strong);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-surface);
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.25rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .metric-value {
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .metric-label {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        /* Hero Visual Panel (Arc Acoustic Ring) */
+        .hero-panel {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .signal-bars {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 92px;
+            margin: 1rem 0 1.5rem;
+        }
+
+        .signal-bar {
+            width: 5px;
+            border-radius: 99px;
+            background: var(--accent);
+            opacity: 0.82;
+            animation: wave 1.6s ease-in-out infinite;
+        }
+
+        .signal-bar:nth-child(2n) { animation-delay: 0.2s; opacity: 0.55; }
+        .signal-bar:nth-child(3n) { animation-delay: 0.45s; opacity: 0.95; }
+        .signal-bar:nth-child(4n) { animation-delay: 0.1s; }
+        .signal-bar:nth-child(5n) { animation-delay: 0.65s; opacity: 0.65; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
+        }
+
+        .mini-pipeline {
+            display: grid;
+            gap: 0.55rem;
+        }
+
+        .mini-step {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 0.85rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.84rem;
+        }
+
+        .mini-step span:first-child {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .mini-step code {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--accent);
+        }
+
+        /* Section Base */
+        section {
+            padding: 4.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-head {
+            max-width: 700px;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-kicker {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.6rem;
+        }
+
+        .section-head h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.7rem, 3.2vw, 2.45rem);
+            line-height: 1.16;
             letter-spacing: -0.02em;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
         }
 
-        .subtitle {
-            color: var(--subtext);
-            font-size: clamp(1rem, 2vw, 1.25rem);
+        .section-head p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Interactive Architecture Pipeline */
+        .pipeline-track {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 0.65rem;
             margin-bottom: 1.5rem;
         }
 
-        .cta {
+        .pipe-node {
+            text-align: left;
+            padding: 1rem 0.9rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .pipe-node:hover {
+            background: var(--bg-surface);
+            color: var(--text);
+        }
+
+        .pipe-node[aria-selected="true"] {
+            background: var(--bg-surface);
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .pipe-index {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .pipe-node[aria-selected="true"] .pipe-index {
+            color: var(--accent);
+        }
+
+        .pipe-title {
+            display: block;
+            font-weight: 600;
+            font-size: 0.92rem;
+            line-height: 1.25;
+        }
+
+        .pipe-latency {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-top: 0.45rem;
+        }
+
+        .pipe-detail {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .pipe-detail h3 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .pipe-detail p {
+            color: var(--text-secondary);
+            margin-bottom: 1.2rem;
+        }
+
+        .pipe-bullets {
+            list-style: none;
+            display: grid;
+            gap: 0.55rem;
+            color: var(--text-secondary);
+            font-size: 0.93rem;
+        }
+
+        .pipe-bullets li {
+            padding-left: 1.1rem;
+            position: relative;
+        }
+
+        .pipe-bullets li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.62rem;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .pipe-meta {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .meta-row-label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-row-val {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* Filters & Catalog */
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .filter-btn {
+            padding: 0.48rem 0.9rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+        }
+
+        .filter-btn:hover {
+            color: var(--text);
+            background: var(--bg-surface);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .search-input {
+            min-width: 240px;
+            flex: 0 1 300px;
+            padding: 0.56rem 0.9rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.16s ease;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .license-tabs {
+            display: inline-flex;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 3px;
+            margin-bottom: 1.75rem;
+        }
+
+        .license-tab {
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            font-weight: 500;
+        }
+
+        .license-tab.active {
+            background: var(--bg-surface-hover);
+            color: var(--text);
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 1.15rem;
+        }
+
+        .tool-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.35rem;
+            transition: border-color 0.18s ease, transform 0.18s ease, background 0.18s ease;
+        }
+
+        .tool-card:hover {
+            border-color: var(--border-strong);
+            background: var(--bg-surface);
+            transform: translateY(-2px);
+        }
+
+        .tool-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .tool-name {
+            font-family: var(--font-display);
+            font-size: 1.12rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .tool-cat {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 0.15rem;
+        }
+
+        .badge {
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            padding: 0.875rem 1.75rem;
-            border-radius: 9999px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-            color: #ffffff;
-            text-decoration: none;
+            padding: 0.22rem 0.58rem;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
             font-weight: 600;
-            font-size: 1rem;
-            box-shadow: 0 20px 60px -20px rgba(79, 155, 255, 0.9);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            white-space: nowrap;
         }
 
-        .cta:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 25px 70px -20px rgba(79, 155, 255, 1);
+        .badge-oss {
+            background: var(--oss-soft);
+            color: var(--oss);
         }
 
-        .cta:focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 4px;
+        .badge-prop {
+            background: var(--prop-soft);
+            color: var(--prop);
         }
 
-        footer {
-            padding: 1.5rem 1.25rem;
+        .badge-hybrid {
+            background: var(--hybrid-soft);
+            color: var(--hybrid);
+        }
+
+        .tool-desc {
+            color: var(--text-secondary);
+            font-size: 0.91rem;
+            flex: 1;
+        }
+
+        .tool-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.82rem;
+        }
+
+        .tool-highlight {
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+        }
+
+        .tool-link {
+            color: var(--accent);
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .tool-link:hover {
+            text-decoration: underline;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
             text-align: center;
-            color: var(--subtext);
-            font-size: 0.875rem;
+            padding: 3rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
         }
 
-        @media (max-width: 640px) {
-            .cta {
-                width: 100%;
-                max-width: 280px;
+        /* Comparison Table */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-elevated);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 0.95rem 1.15rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        th {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            background: var(--bg-surface);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        td strong {
+            color: var(--text);
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+
+        td span {
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+        }
+
+        /* Stacks Section */
+        .stack-switcher {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .stack-btn {
+            padding: 0.7rem 1.1rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.18s ease;
+        }
+
+        .stack-btn:hover {
+            color: var(--text);
+            background: var(--bg-surface);
+        }
+
+        .stack-btn[aria-selected="true"] {
+            background: var(--bg-surface);
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .stack-panel {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 1.5rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .stack-panel h3 {
+            font-family: var(--font-display);
+            font-size: 1.45rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stack-panel > div > p {
+            color: var(--text-secondary);
+            margin-bottom: 1.25rem;
+        }
+
+        .stack-layers {
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .stack-layer {
+            display: grid;
+            grid-template-columns: 130px 1fr;
+            gap: 0.8rem;
+            align-items: baseline;
+            padding: 0.7rem 0.9rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+        }
+
+        .stack-layer-key {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stack-layer-val {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .stack-aside {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .stat-box {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .stat-cell {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem;
+        }
+
+        .stat-cell small {
+            display: block;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-cell strong {
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .code-box {
+            background: #06090f;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.1rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .code-caption {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        /* Principles Grid */
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.15rem;
+        }
+
+        .principle-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 1.45rem;
+        }
+
+        .principle-num {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            color: var(--accent);
+            margin-bottom: 0.55rem;
+        }
+
+        .principle-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .principle-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2.75rem 0 3.25rem;
+            color: var(--text-muted);
+            font-size: 0.87rem;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .footer-note {
+            max-width: 65ch;
+            line-height: 1.55;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.25rem;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+        }
+
+        .footer-links a:hover {
+            color: var(--text);
+        }
+
+        /* Responsive */
+        @media (max-width: 980px) {
+            .hero-grid,
+            .pipe-detail,
+            .stack-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .pipeline-track {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .principles-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 720px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 68px;
+                left: 0;
+                right: 0;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1rem 1.5rem 1.5rem;
+                background: rgba(8, 12, 20, 0.98);
+                border-bottom: 1px solid var(--border);
+                gap: 0.9rem;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: inline-flex;
+                align-items: center;
                 justify-content: center;
+            }
+
+            .hero {
+                padding: 3.5rem 0 3rem;
+            }
+
+            .pipeline-track {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .principles-grid,
+            .stat-box {
+                grid-template-columns: 1fr;
+            }
+
+            .stack-layer {
+                grid-template-columns: 1fr;
+                gap: 0.25rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
             }
         }
     </style>
 </head>
 <body>
-    <header>
-        <a class="logo" href="https://github.com/BoringVanilla/BoringVanilla.github.io" aria-label="Ir para Midas">Jarvis • Midas</a>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="#topo" aria-label="Início — Jarvis IA">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="12" r="4"/>
+                        <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+                    </svg>
+                </span>
+                <span>Jarvis IA</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Navegação principal">
+                <a href="#arquitetura">Arquitetura</a>
+                <a href="#catalogo">Ferramentas &amp; Modelos</a>
+                <a href="#comparativo">Open Source vs API</a>
+                <a href="#stacks">Stacks Prontas</a>
+                <a href="#boas-praticas">Latência</a>
+            </nav>
+
+            <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav-links">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </button>
+        </div>
     </header>
-    <main>
-        <h1>Midas</h1>
-        <p class="subtitle">Acesse a plataforma Midas para continuar</p>
-        <a class="cta" href="https://github.com/BoringVanilla/BoringVanilla.github.io">
-            Entrar na plataforma
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-        </a>
+
+    <main id="topo">
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container hero-grid">
+                <div>
+                    <h1>Construa o seu próprio Jarvis com IA de voz real</h1>
+                    <p class="hero-lead">
+                        Um guia técnico direto ao ponto sobre como funcionam assistentes de voz modernos:
+                        do pipeline de áudio em tempo real aos melhores modelos, frameworks e alternativas
+                        100% open source para rodar na nuvem ou localmente.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#catalogo">Explorar ferramentas e modelos</a>
+                        <a class="btn btn-secondary" href="#stacks">Ver stacks prontas</a>
+                    </div>
+                    <div class="hero-metrics">
+                        <div>
+                            <div class="metric-value">&lt; 500 ms</div>
+                            <div class="metric-label">Meta de latência conversacional</div>
+                        </div>
+                        <div>
+                            <div class="metric-value">6 camadas</div>
+                            <div class="metric-label">Do microfone à voz sintetizada</div>
+                        </div>
+                        <div>
+                            <div class="metric-value">100% OSS</div>
+                            <div class="metric-label">Viável sem depender de APIs pagas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="hero-panel" aria-label="Resumo do fluxo de voz em tempo real">
+                    <div class="panel-header">
+                        <span>PIPELINE / TEMPO REAL</span>
+                        <span>FULL-DUPLEX</span>
+                    </div>
+                    <div class="signal-bars" aria-hidden="true">
+                        <span class="signal-bar" style="height: 28px"></span>
+                        <span class="signal-bar" style="height: 52px"></span>
+                        <span class="signal-bar" style="height: 78px"></span>
+                        <span class="signal-bar" style="height: 44px"></span>
+                        <span class="signal-bar" style="height: 90px"></span>
+                        <span class="signal-bar" style="height: 62px"></span>
+                        <span class="signal-bar" style="height: 84px"></span>
+                        <span class="signal-bar" style="height: 46px"></span>
+                        <span class="signal-bar" style="height: 72px"></span>
+                        <span class="signal-bar" style="height: 36px"></span>
+                        <span class="signal-bar" style="height: 64px"></span>
+                        <span class="signal-bar" style="height: 26px"></span>
+                    </div>
+                    <div class="mini-pipeline">
+                        <div class="mini-step">
+                            <span>1. Wake Word &amp; VAD</span>
+                            <code>openWakeWord + Silero</code>
+                        </div>
+                        <div class="mini-step">
+                            <span>2. Transcrição (STT)</span>
+                            <code>Faster-Whisper / Nova-3</code>
+                        </div>
+                        <div class="mini-step">
+                            <span>3. Raciocínio &amp; Ações</span>
+                            <code>LLM + Tool Calling</code>
+                        </div>
+                        <div class="mini-step">
+                            <span>4. Síntese de Voz (TTS)</span>
+                            <code>Kokoro / Cartesia</code>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- Arquitetura -->
+        <section id="arquitetura">
+            <div class="container">
+                <div class="section-head">
+                    <p class="section-kicker">Arquitetura</p>
+                    <h2>Como um assistente estilo Jarvis ouve, pensa e responde</h2>
+                    <p>
+                        Um assistente convincente não é apenas um chatbot com microfone. Ele precisa detectar
+                        quando você começou a falar, permitir interrupções (<em>barge-in</em>), executar ferramentas
+                        reais e devolver áudio em streaming antes que o silêncio fique desconfortável. Clique em cada
+                        etapa abaixo para ver o papel e as escolhas recomendadas.
+                    </p>
+                </div>
+
+                <div class="pipeline-track" role="tablist" aria-label="Etapas do pipeline de voz">
+                    <button class="pipe-node" role="tab" type="button" aria-selected="true" data-stage="wake">
+                        <span class="pipe-index">01</span>
+                        <span class="pipe-title">Wake Word &amp; VAD</span>
+                        <span class="pipe-latency">~5–30 ms</span>
+                    </button>
+                    <button class="pipe-node" role="tab" type="button" aria-selected="false" data-stage="stt">
+                        <span class="pipe-index">02</span>
+                        <span class="pipe-title">STT (ASR)</span>
+                        <span class="pipe-latency">~120–300 ms</span>
+                    </button>
+                    <button class="pipe-node" role="tab" type="button" aria-selected="false" data-stage="llm">
+                        <span class="pipe-index">03</span>
+                        <span class="pipe-title">LLM &amp; Memória</span>
+                        <span class="pipe-latency">~150–450 ms</span>
+                    </button>
+                    <button class="pipe-node" role="tab" type="button" aria-selected="false" data-stage="tools">
+                        <span class="pipe-index">04</span>
+                        <span class="pipe-title">Tools &amp; MCP</span>
+                        <span class="pipe-latency">Variável</span>
+                    </button>
+                    <button class="pipe-node" role="tab" type="button" aria-selected="false" data-stage="tts">
+                        <span class="pipe-index">05</span>
+                        <span class="pipe-title">TTS (Voz)</span>
+                        <span class="pipe-latency">~40–200 ms</span>
+                    </button>
+                    <button class="pipe-node" role="tab" type="button" aria-selected="false" data-stage="s2s">
+                        <span class="pipe-index">06</span>
+                        <span class="pipe-title">Speech-to-Speech</span>
+                        <span class="pipe-latency">~200–350 ms</span>
+                    </button>
+                </div>
+
+                <div class="pipe-detail" id="pipe-detail" role="tabpanel" aria-live="polite">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Catálogo de Ferramentas e Modelos -->
+        <section id="catalogo">
+            <div class="container">
+                <div class="section-head">
+                    <p class="section-kicker">Ecossistema</p>
+                    <h2>Melhores ferramentas, frameworks e modelos</h2>
+                    <p>
+                        Filtre por camada da arquitetura, modelo de licença (Open Source vs. API comercial) ou
+                        pesquise diretamente pelo nome da ferramenta.
+                    </p>
+                </div>
+
+                <div class="controls-bar">
+                    <div class="filter-group" id="category-filters" role="group" aria-label="Filtrar por categoria">
+                        <button class="filter-btn active" type="button" data-cat="todos">Todos</button>
+                        <button class="filter-btn" type="button" data-cat="framework">Frameworks</button>
+                        <button class="filter-btn" type="button" data-cat="stt">STT / Ouvido</button>
+                        <button class="filter-btn" type="button" data-cat="llm">LLMs / Cérebro</button>
+                        <button class="filter-btn" type="button" data-cat="tts">TTS / Voz</button>
+                        <button class="filter-btn" type="button" data-cat="s2s">Speech-to-Speech</button>
+                        <button class="filter-btn" type="button" data-cat="local">VAD &amp; Local</button>
+                    </div>
+                    <input class="search-input" id="search-input" type="search" placeholder="Buscar (ex: Whisper, LiveKit, Kokoro)..." aria-label="Buscar ferramentas e modelos">
+                </div>
+
+                <div class="license-tabs" id="license-filters" role="group" aria-label="Filtrar por licença">
+                    <button class="license-tab active" type="button" data-lic="todos">Todas as licenças</button>
+                    <button class="license-tab" type="button" data-lic="oss">Open Source</button>
+                    <button class="license-tab" type="button" data-lic="prop">API Comercial</button>
+                    <button class="license-tab" type="button" data-lic="hybrid">Híbrido</button>
+                </div>
+
+                <div class="catalog-grid" id="catalog-grid">
+                    <!-- Renderizado via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Comparativo Open Source vs API -->
+        <section id="comparativo">
+            <div class="container">
+                <div class="section-head">
+                    <p class="section-kicker">Decisão técnica</p>
+                    <h2>Melhores modelos comerciais vs. alternativas open source</h2>
+                    <p>
+                        Um resumo direto para decidir onde vale pagar por API (velocidade e qualidade pronta) e onde
+                        modelos abertos já entregam resultado excelente com custo zero por token.
+                    </p>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Camada</th>
+                                <th>Melhor via API (Nuvem)</th>
+                                <th>Melhor Open Source (Local / Self-host)</th>
+                                <th>Quando priorizar OSS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Orquestração</strong></td>
+                                <td><strong>LiveKit Cloud / Vapi / Retell</strong><span>WebRTC gerenciado, telefonia e escalabilidade pronta.</span></td>
+                                <td><strong>Pipecat / LiveKit Agents</strong><span>Pipelines flexíveis em Python com controle total do áudio.</span></td>
+                                <td>Sempre que quiser evitar vendor lock-in e customizar interrupções.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>STT (Voz → Texto)</strong></td>
+                                <td><strong>Deepgram Nova-3 / gpt-4o-transcribe</strong><span>Baixa latência em streaming e ótima pontuação em PT-BR.</span></td>
+                                <td><strong>Faster-Whisper / Parakeet / Moonshine</strong><span>Rápido em GPU local; Moonshine roda até em CPU/borda.</span></td>
+                                <td>Privacidade de áudio, ambiente offline ou alto volume contínuo.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>LLM (Cérebro)</strong></td>
+                                <td><strong>Gemini 2.5 Flash / GPT-4o / Claude</strong><span>Raciocínio confiável e excelente <em>tool calling</em>.</span></td>
+                                <td><strong>Qwen 3 / Llama 3.3 / Gemma 3 / Mistral</strong><span>Via Ollama, vLLM ou llama.cpp com excelente PT-BR.</span></td>
+                                <td>Dados sensíveis, casa inteligente ou custo fixo em GPU própria.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>TTS (Texto → Voz)</strong></td>
+                                <td><strong>Cartesia Sonic / ElevenLabs</strong><span>Realismo emocional e tempo até o primeiro áudio minúsculo.</span></td>
+                                <td><strong>Kokoro / Chatterbox / Piper</strong><span>Piper roda até em Raspberry Pi; Kokoro e Chatterbox soam muito naturais.</span></td>
+                                <td>Fala ilimitada sem pagar por caractere e zero latência de rede.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Speech-to-Speech</strong></td>
+                                <td><strong>OpenAI Realtime / Gemini Live API</strong><span>Interrupção natural, entonação e menor latência de ponta a ponta.</span></td>
+                                <td><strong>Moshi (Kyutai) / Ultravox / Qwen2.5-Omni</strong><span>Pesquisa aberta avançada em áudio nativo full-duplex.</span></td>
+                                <td>Prototipagem avançada quando você tem GPU dedicada (16–24 GB+ VRAM).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stacks Prontas -->
+        <section id="stacks">
+            <div class="container">
+                <div class="section-head">
+                    <p class="section-kicker">Na prática</p>
+                    <h2>3 stacks prontas para montar o seu Jarvis</h2>
+                    <p>
+                        Em vez de tentar combinar tudo de uma vez, escolha o perfil que combina com o seu hardware,
+                        orçamento e necessidade de privacidade.
+                    </p>
+                </div>
+
+                <div class="stack-switcher" role="tablist" aria-label="Perfis de arquitetura">
+                    <button class="stack-btn" role="tab" type="button" aria-selected="true" data-stack="local">
+                        100% Local &amp; Privado (OSS)
+                    </button>
+                    <button class="stack-btn" role="tab" type="button" aria-selected="false" data-stack="realtime">
+                        Ultra-Baixa Latência (Nuvem)
+                    </button>
+                    <button class="stack-btn" role="tab" type="button" aria-selected="false" data-stack="home">
+                        Casa Inteligente (Home Assistant)
+                    </button>
+                </div>
+
+                <div class="stack-panel" id="stack-panel" role="tabpanel" aria-live="polite">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Boas Práticas de Latência -->
+        <section id="boas-praticas">
+            <div class="container">
+                <div class="section-head">
+                    <p class="section-kicker">Engenharia de voz</p>
+                    <h2>O que separa um protótipo lento de um Jarvis de verdade</h2>
+                    <p>
+                        Mesmo com os melhores modelos, um assistente parece robótico se ignorar streaming,
+                        cancelamento de eco e gerenciamento de turno.
+                    </p>
+                </div>
+
+                <div class="principles-grid">
+                    <article class="principle-card">
+                        <div class="principle-num">01 / STREAMING</div>
+                        <h3>Transmita frase por frase</h3>
+                        <p>
+                            Nunca espere o LLM terminar toda a resposta. Envie cada frase ou cláusula ao TTS assim que
+                            o primeiro ponto ou vírgula chegar, derrubando a espera percebida pela metade.
+                        </p>
+                    </article>
+                    <article class="principle-card">
+                        <div class="principle-num">02 / TRANSPORTE</div>
+                        <h3>Prefira WebRTC a HTTP</h3>
+                        <p>
+                            Para conversas reais, WebRTC lida melhor com perda de pacotes, cancelamento de eco (AEC)
+                            e baixa latência do que requisições REST ou WebSockets simples no navegador.
+                        </p>
+                    </article>
+                    <article class="principle-card">
+                        <div class="principle-num">03 / BARGE-IN</div>
+                        <h3>Permita interrupções</h3>
+                        <p>
+                            O usuário precisa poder cortar o assistente no meio da frase. Use VAD contínuo para
+                            interromper imediatamente o buffer de áudio e cancelar a geração atual do LLM.
+                        </p>
+                    </article>
+                    <article class="principle-card">
+                        <div class="principle-num">04 / TURN-TAKING</div>
+                        <h3>Controle de fim de fala</h3>
+                        <p>
+                            Um silêncio de 400 ms nem sempre significa fim de frase. Combine VAD (ex.: Silero) com
+                            modelos de detecção semântica de turno para evitar cortes precipitados.
+                        </p>
+                    </article>
+                    <article class="principle-card">
+                        <div class="principle-num">05 / PROMPTS DE VOZ</div>
+                        <h3>Respostas curtas e faláveis</h3>
+                        <p>
+                            Instrua o LLM a responder em 1–3 frases, evitar markdown, tabelas e URLs cruas, e
+                            pronunciar números e siglas de forma natural para o sintetizador.
+                        </p>
+                    </article>
+                    <article class="principle-card">
+                        <div class="principle-num">06 / AÇÕES (MCP)</div>
+                        <h3>Conecte ferramentas reais</h3>
+                        <p>
+                            O efeito "Jarvis" vem da ação: use <em>function calling</em> ou servidores MCP para
+                            ler agenda, controlar luzes, pesquisar na web, rodar scripts e resumir e-mails.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
     </main>
+
     <footer>
-        <p>&copy; 2026 Jarvis. Todos os direitos reservados.</p>
+        <div class="container footer-inner">
+            <p class="footer-note">
+                <strong>Jarvis IA</strong> — Guia independente sobre arquitetura e ecossistema de assistentes de voz.
+                Modelos, licenças e latências evoluem rapidamente; consulte sempre os repositórios e documentações
+                oficiais antes de colocar em produção.
+            </p>
+            <div class="footer-links">
+                <a href="#arquitetura">Arquitetura</a>
+                <a href="#catalogo">Catálogo</a>
+                <a href="#stacks">Stacks</a>
+                <a href="https://github.com/BoringVanilla/BoringVanilla.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+            </div>
+        </div>
     </footer>
+
+    <script>
+        const STAGES = {
+            wake: {
+                title: '01. Wake Word & Detecção de Voz (VAD)',
+                summary: 'Fica escutando localmente o tempo todo com uso mínimo de CPU, evitando enviar áudio inútil ou conversas privadas para o restante do pipeline.',
+                bullets: [
+                    'Wake word acorda o assistente apenas ao ouvir a palavra-chave (ex.: "Hey Jarvis").',
+                    'VAD (Voice Activity Detection) identifica quando a pessoa começou e terminou de falar.',
+                    'Essencial para implementar barge-in (interromper a fala da IA imediatamente).'
+                ],
+                latency: '5 a 30 ms (local)',
+                recommended: 'openWakeWord, Porcupine, Silero VAD',
+                pitfall: 'Deixar o limiar de silêncio baixo demais faz o assistente cortar você enquanto pensa.'
+            },
+            stt: {
+                title: '02. STT — Speech-to-Text (Ouvido)',
+                summary: 'Converte o fluxo de áudio do microfone em texto com pontuação, suporte a português e baixa latência em streaming.',
+                bullets: [
+                    'Prefira modelos com streaming parcial para iniciar a inferência antes mesmo do áudio acabar.',
+                    'Vocabulário customizado ajuda a acertar nomes próprios, siglas e comandos de casa inteligente.',
+                    'Em ambientes barulhentos, adicione supressão de ruído antes da transcrição.'
+                ],
+                latency: '120 a 300 ms',
+                recommended: 'Deepgram Nova-3, Faster-Whisper, Parakeet, Moonshine',
+                pitfall: 'Usar Whisper padrão em modo batch adiciona segundos inteiros de atraso.'
+            },
+            llm: {
+                title: '03. LLM — Raciocínio, Persona e Memória',
+                summary: 'O cérebro do Jarvis. Decide se deve responder direto, pedir esclarecimento, consultar memória de longo prazo ou disparar uma ferramenta.',
+                bullets: [
+                    'Em voz, o tempo até o primeiro token (TTFT) importa mais que o tamanho bruto do modelo.',
+                    'Prompts curtos e sem formatação visual deixam a resposta muito mais natural.',
+                    'Combine contexto recente com memória vetorial ou SQLite para lembrar preferências.'
+                ],
+                latency: '150 a 450 ms (TTFT)',
+                recommended: 'Gemini 2.5 Flash, GPT-4o, Claude, Qwen 3 / Llama 3.3 (local)',
+                pitfall: 'Modelos muito lentos ou prolixos quebram completamente o ritmo da conversa.'
+            },
+            tools: {
+                title: '04. Tool Calling, Automação & MCP',
+                summary: 'É o que transforma uma conversa em um assistente de fato: acender luzes, consultar calendário, buscar informações e controlar o computador.',
+                bullets: [
+                    'Use o Model Context Protocol (MCP) para padronizar integrações com APIs e serviços locais.',
+                    'Para ações demoradas, faça a IA confirmar em voz ("Vou verificar sua agenda...") enquanto executa.',
+                    'Aplique confirmação por voz antes de ações irreversíveis ou destrutivas.'
+                ],
+                latency: 'Depende da integração',
+                recommended: 'MCP Servers, Home Assistant API, n8n, Python functions',
+                pitfall: 'Expor dezenas de ferramentas com descrições vagas confunde o modelo e aumenta erros.'
+            },
+            tts: {
+                title: '05. TTS — Síntese de Voz (Fala)',
+                summary: 'Transforma o texto gerado pelo LLM em áudio natural em streaming, mantendo entonação, ritmo e baixa espera até o primeiro som.',
+                bullets: [
+                    'Use streaming por frases (WebSocket ou chunked audio) em vez de sintetizar o parágrafo inteiro.',
+                    'Verifique qualidade em português do Brasil: sotaque, números, datas e siglas.',
+                    'TTS local garante zero custo por caractere e funciona totalmente offline.'
+                ],
+                latency: '40 a 200 ms (TTFB)',
+                recommended: 'Cartesia Sonic, ElevenLabs, Kokoro, Chatterbox, Piper',
+                pitfall: 'Vozes com boa prosódia mas TTFB alto passam sensação de travamento.'
+            },
+            s2s: {
+                title: '06. Speech-to-Speech (Áudio Nativo)',
+                summary: 'Em vez de encadear STT → LLM → TTS, um único modelo multimodal escuta e gera áudio diretamente, preservando emoção, pausas e risadas.',
+                bullets: [
+                    'Reduz a latência acumulada porque elimina etapas intermediárias de transcrição.',
+                    'Compreende melhor tom de voz, urgência, hesitação e ruídos de fundo.',
+                    'Ainda exige mais cuidado com custo, controle de texto e disponibilidade local.'
+                ],
+                latency: '200 a 350 ms ponta a ponta',
+                recommended: 'OpenAI Realtime API, Gemini Live API, Moshi, Ultravox',
+                pitfall: 'Menos previsível para logs/auditoria se você não capturar também a transcrição paralela.'
+            }
+        };
+
+        const CATALOG = [
+            // Frameworks
+            {
+                name: 'LiveKit Agents',
+                cat: 'framework',
+                catLabel: 'Framework',
+                lic: 'oss',
+                desc: 'Framework de referência para agentes de voz e vídeo em tempo real sobre WebRTC. Ótimo controle de VAD, interrupções e deploy em Python ou Node.js.',
+                highlight: 'WebRTC · Python / Node',
+                url: 'https://github.com/livekit/agents'
+            },
+            {
+                name: 'Pipecat',
+                cat: 'framework',
+                catLabel: 'Framework',
+                lic: 'oss',
+                desc: 'Framework Python modular criado para construir pipelines de voz e multimodais com dezenas de integrações prontas (STT, LLM, TTS e transportes).',
+                highlight: 'Modular · Python',
+                url: 'https://github.com/pipecat-ai/pipecat'
+            },
+            {
+                name: 'Home Assistant Assist',
+                cat: 'framework',
+                catLabel: 'Framework',
+                lic: 'oss',
+                desc: 'Ecossistema completo de voz focado em casa inteligente via protocolo Wyoming. Conecta microfones locais, LLM e controle residencial sem nuvem.',
+                highlight: 'Casa Inteligente · Local',
+                url: 'https://www.home-assistant.io/voice_control/'
+            },
+            {
+                name: 'OpenVoiceOS (OVOS)',
+                cat: 'framework',
+                catLabel: 'Framework',
+                lic: 'oss',
+                desc: 'Sucessor comunitário do Mycroft para rodar assistentes de voz hackáveis em Linux, Raspberry Pi e dispositivos dedicados.',
+                highlight: 'Embarcado · Skills',
+                url: 'https://github.com/OpenVoiceOS'
+            },
+            {
+                name: 'Vapi / Retell AI',
+                cat: 'framework',
+                catLabel: 'Framework',
+                lic: 'prop',
+                desc: 'Plataformas gerenciadas focadas em agentes telefônicos e WebRTC com painel pronto, logs de latência e roteamento de modelos.',
+                highlight: 'SaaS · Telefonia',
+                url: 'https://vapi.ai/'
+            },
+
+            // STT
+            {
+                name: 'Faster-Whisper',
+                cat: 'stt',
+                catLabel: 'STT / ASR',
+                lic: 'oss',
+                desc: 'Reimplementação do Whisper com CTranslate2, até 4x mais rápida e com menor uso de VRAM. Padrão ouro para transcrição local em português.',
+                highlight: 'GPU/CPU · Alta precisão',
+                url: 'https://github.com/SYSTRAN/faster-whisper'
+            },
+            {
+                name: 'whisper.cpp',
+                cat: 'stt',
+                catLabel: 'STT / ASR',
+                lic: 'oss',
+                desc: 'Inferência ultraleve em C/C++ sem dependências pesadas. Excelente para rodar localmente em Apple Silicon, Linux ou máquinas modestas.',
+                highlight: 'C++ · Quantizado',
+                url: 'https://github.com/ggerganov/whisper.cpp'
+            },
+            {
+                name: 'Moonshine',
+                cat: 'stt',
+                catLabel: 'STT / ASR',
+                lic: 'oss',
+                desc: 'Modelos ASR rápidos e compactos da Useful Sensors pensados especificamente para borda (edge) e transcrição ao vivo em tempo real.',
+                highlight: 'Leve · Edge AI',
+                url: 'https://github.com/usefulsensors/moonshine'
+            },
+            {
+                name: 'Deepgram Nova-3',
+                cat: 'stt',
+                catLabel: 'STT / ASR',
+                lic: 'prop',
+                desc: 'API de transcrição em streaming extremamente rápida, com boa precisão multilíngue, diarização e detecção de fim de fala.',
+                highlight: 'Streaming · Baixa latência',
+                url: 'https://deepgram.com/'
+            },
+            {
+                name: 'NVIDIA Parakeet',
+                cat: 'stt',
+                catLabel: 'STT / ASR',
+                lic: 'oss',
+                desc: 'Família de modelos ASR de altíssima velocidade otimizados para GPUs NVIDIA via NeMo e ONNX.',
+                highlight: 'Ultra-rápido · GPU',
+                url: 'https://huggingface.co/nvidia'
+            },
+
+            // LLMs
+            {
+                name: 'Ollama',
+                cat: 'llm',
+                catLabel: 'Runtime LLM',
+                lic: 'oss',
+                desc: 'Ferramenta mais simples para baixar e servir LLMs open source (Llama, Qwen, Gemma, Mistral) localmente via API compatível com OpenAI.',
+                highlight: 'Local · 1 comando',
+                url: 'https://ollama.com/'
+            },
+            {
+                name: 'Qwen 3 / Qwen 2.5',
+                cat: 'llm',
+                catLabel: 'LLM Open Source',
+                lic: 'oss',
+                desc: 'Excelente desempenho em português, raciocínio e chamada de ferramentas (tool calling), com tamanhos de 1.5B até 72B+ para qualquer GPU.',
+                highlight: 'Ótimo PT-BR · Tools',
+                url: 'https://github.com/QwenLM/Qwen3'
+            },
+            {
+                name: 'Llama 3.3 / Gemma 3',
+                cat: 'llm',
+                catLabel: 'LLM Open Source',
+                lic: 'oss',
+                desc: 'Famílias abertas da Meta e do Google amplamente suportadas por Ollama, vLLM e llama.cpp, ideais para assistentes locais responsivos.',
+                highlight: 'Ecossistema amplo',
+                url: 'https://huggingface.co/'
+            },
+            {
+                name: 'vLLM',
+                cat: 'llm',
+                catLabel: 'Servidor LLM',
+                lic: 'oss',
+                desc: 'Motor de inferência de alto desempenho para produção com PagedAttention, streaming rápido e suporte nativo a API compatível com OpenAI.',
+                highlight: 'Produção · Self-host',
+                url: 'https://github.com/vllm-project/vllm'
+            },
+            {
+                name: 'Gemini 2.5 Flash',
+                cat: 'llm',
+                catLabel: 'LLM Comercial',
+                lic: 'prop',
+                desc: 'Baixíssima latência, janela de contexto gigante e ótimo custo-benefício para assistentes de voz com tool calling frequente.',
+                highlight: 'Rápido · Contexto longo',
+                url: 'https://ai.google.dev/'
+            },
+            {
+                name: 'GPT-4o / Claude',
+                cat: 'llm',
+                catLabel: 'LLM Comercial',
+                lic: 'prop',
+                desc: 'Referências de mercado em raciocínio, seguimento de instruções complexas e uso confiável de ferramentas em conversas longas.',
+                highlight: 'Alta inteligência',
+                url: 'https://openai.com/'
+            },
+            {
+                name: 'Groq (LPU)',
+                cat: 'llm',
+                catLabel: 'Inferência Rápida',
+                lic: 'hybrid',
+                desc: 'Roda modelos open source (Llama, Qwen, Whisper) em hardware dedicado com centenas de tokens por segundo — ideal para derrubar a latência.',
+                highlight: 'Modelos OSS · Ultra-rápido',
+                url: 'https://groq.com/'
+            },
+
+            // TTS
+            {
+                name: 'Kokoro TTS',
+                cat: 'tts',
+                catLabel: 'TTS Open Source',
+                lic: 'oss',
+                desc: 'Modelo aberto surpreendentemente compacto (82M parâmetros) com qualidade de voz natural e execução rápida mesmo sem GPU potente.',
+                highlight: '82M · Muito leve',
+                url: 'https://github.com/hexgrad/kokoro'
+            },
+            {
+                name: 'Piper TTS',
+                cat: 'tts',
+                catLabel: 'TTS Open Source',
+                lic: 'oss',
+                desc: 'Sintetizador neural offline ultrarrápido com vozes em português. Perfeito para rodar em Raspberry Pi e Home Assistant.',
+                highlight: 'Offline · Raspberry Pi',
+                url: 'https://github.com/rhasspy/piper'
+            },
+            {
+                name: 'Chatterbox',
+                cat: 'tts',
+                catLabel: 'TTS Open Source',
+                lic: 'oss',
+                desc: 'Síntese de voz expressiva open source com controle de emoção e clonagem zero-shot de alta qualidade.',
+                highlight: 'Expressivo · Clonagem',
+                url: 'https://github.com/resemble-ai/chatterbox'
+            },
+            {
+                name: 'Coqui XTTS-v2 / Fish Speech',
+                cat: 'tts',
+                catLabel: 'TTS Open Source',
+                lic: 'oss',
+                desc: 'Alternativas multilíngues populares para clonagem de voz personalizada em português rodando na própria GPU.',
+                highlight: 'Multilíngue · GPU',
+                url: 'https://github.com/fishaudio/fish-speech'
+            },
+            {
+                name: 'Cartesia Sonic',
+                cat: 'tts',
+                catLabel: 'TTS Comercial',
+                lic: 'prop',
+                desc: 'Focado em conversação em tempo real com um dos menores tempos até o primeiro áudio (TTFB) do mercado e voz muito fluida.',
+                highlight: 'Baixo TTFB · Streaming',
+                url: 'https://cartesia.ai/'
+            },
+            {
+                name: 'ElevenLabs',
+                cat: 'tts',
+                catLabel: 'TTS Comercial',
+                lic: 'prop',
+                desc: 'Referência em naturalidade, expressividade e vozes em português brasileiro, com modo Flash otimizado para baixa latência.',
+                highlight: 'Naturalidade topo',
+                url: 'https://elevenlabs.io/'
+            },
+
+            // Speech-to-Speech
+            {
+                name: 'OpenAI Realtime API',
+                cat: 's2s',
+                catLabel: 'Speech-to-Speech',
+                lic: 'prop',
+                desc: 'API nativa áudio-para-áudio sobre WebRTC/WebSocket com detecção de turno, interrupções fluidas e suporte a function calling.',
+                highlight: 'WebRTC · Full-duplex',
+                url: 'https://platform.openai.com/docs/guides/realtime'
+            },
+            {
+                name: 'Gemini Live API',
+                cat: 's2s',
+                catLabel: 'Speech-to-Speech',
+                lic: 'prop',
+                desc: 'Conversação bidirecional de áudio e vídeo em tempo real com baixa latência, suporte a ferramentas e entrada visual ao vivo.',
+                highlight: 'Áudio + Vídeo · Live',
+                url: 'https://ai.google.dev/gemini-api/docs/live'
+            },
+            {
+                name: 'Moshi (Kyutai)',
+                cat: 's2s',
+                catLabel: 'Speech-to-Speech',
+                lic: 'oss',
+                desc: 'Modelo aberto full-duplex que ouve e fala ao mesmo tempo, servindo como base de referência para assistentes naturais open source.',
+                highlight: 'Full-duplex · Pesquisa',
+                url: 'https://github.com/kyutai-labs/moshi'
+            },
+            {
+                name: 'Ultravox / Qwen2.5-Omni',
+                cat: 's2s',
+                catLabel: 'Speech-to-Speech',
+                lic: 'oss',
+                desc: 'Modelos multimodais abertos que entendem áudio diretamente sem precisar de um STT separado antes do raciocínio.',
+                highlight: 'Áudio nativo · OSS',
+                url: 'https://github.com/fixie-ai/ultravox'
+            },
+
+            // VAD & Wake Word
+            {
+                name: 'Silero VAD',
+                cat: 'local',
+                catLabel: 'VAD',
+                lic: 'oss',
+                desc: 'Detector de atividade de voz leve, preciso e gratuito, usado por padrão em quase todos os frameworks de voz modernos.',
+                highlight: 'ONNX · ~1 ms/frame',
+                url: 'https://github.com/snakers4/silero-vad'
+            },
+            {
+                name: 'openWakeWord',
+                cat: 'local',
+                catLabel: 'Wake Word',
+                lic: 'oss',
+                desc: 'Detecção de palavra de ativação totalmente aberta e treinável com modelos leves (inclui modelo pronto "Hey Jarvis").',
+                highlight: 'Hey Jarvis · Grátis',
+                url: 'https://github.com/dscripka/openWakeWord'
+            },
+            {
+                name: 'Porcupine (Picovoice)',
+                cat: 'local',
+                catLabel: 'Wake Word',
+                lic: 'hybrid',
+                desc: 'Engine comercial com plano gratuito para uso pessoal, muito precisa e com baixíssimo consumo em microcontroladores e desktop.',
+                highlight: 'Alta precisão · Borda',
+                url: 'https://picovoice.ai/platform/porcupine/'
+            }
+        ];
+
+        const STACKS = {
+            local: {
+                title: 'Stack 100% Local & Privada (Open Source)',
+                desc: 'Nenhum áudio ou prompt sai da sua máquina. Ideal se você tem uma GPU de 8–16 GB (ou Apple Silicon) e quer zero custo mensal com APIs.',
+                layers: [
+                    ['Wake Word', 'openWakeWord ("Hey Jarvis")'],
+                    ['VAD', 'Silero VAD (ONNX em CPU)'],
+                    ['STT', 'Faster-Whisper (medium ou large-v3-turbo)'],
+                    ['LLM', 'Ollama + Qwen 3 (8B / 14B) ou Llama 3.1 8B'],
+                    ['TTS', 'Kokoro TTS (qualidade) ou Piper (máxima velocidade)'],
+                    ['Orquestração', 'Pipecat ou script Python assíncrono']
+                ],
+                cost: 'R$ 0 / mês',
+                latency: '700 ms – 1.4 s',
+                privacy: 'Total (offline)',
+                snippetLabel: 'Exemplo de execução local (terminal)',
+                snippet: `# 1. Subir o cérebro local\nollama pull qwen3:8b\nollama serve\n\n# 2. Instalar componentes de voz\npip install pipecat-ai faster-whisper silero-vad\n\n# 3. Conectar MCPs locais (arquivos, agenda, scripts)\n# Tudo roda na sua GPU sem enviar áudio à nuvem.`
+            },
+            realtime: {
+                title: 'Stack Ultra-Baixa Latência (Nuvem / Produção)',
+                desc: 'Pensada para a experiência mais fluida possível — sensação real de conversa telefônica natural, com interrupções instantâneas.',
+                layers: [
+                    ['Transporte', 'LiveKit (WebRTC com cancelamento de eco)'],
+                    ['Orquestração', 'LiveKit Agents ou Pipecat'],
+                    ['VAD / Turno', 'Silero VAD + detector semântico de turno'],
+                    ['STT', 'Deepgram Nova-3 (streaming)'],
+                    ['LLM', 'Gemini 2.5 Flash ou Groq (Llama/Qwen rápido)'],
+                    ['TTS', 'Cartesia Sonic ou ElevenLabs Flash']
+                ],
+                cost: 'Por minuto',
+                latency: '350 – 650 ms',
+                privacy: 'APIs externas',
+                snippetLabel: 'Fluxo recomendado (WebRTC full-duplex)',
+                snippet: `Microfone (Browser/App)\n  └─► LiveKit WebRTC (AEC + áudio Opus)\n        ├─► Silero VAD (barge-in imediato)\n        ├─► Deepgram Nova-3 (streaming PT-BR)\n        ├─► Gemini 2.5 Flash + Tool Calling\n        └─► Cartesia Sonic (chunked áudio)`
+            },
+            home: {
+                title: 'Stack Casa Inteligente (Home Assistant)',
+                desc: 'A forma mais prática de ter um Jarvis real espalhado pela casa: luzes, ar-condicionado, sensores, música e timers respondendo em português.',
+                layers: [
+                    ['Hub Central', 'Home Assistant + protocolo Wyoming'],
+                    ['Satélites', 'ESP32-S3 Voice / Raspberry Pi com mic'],
+                    ['Wake Word', 'microWakeWord / openWakeWord'],
+                    ['STT', 'Wyoming Faster-Whisper (ou API opcional)'],
+                    ['LLM', 'Ollama local ou Gemini Flash para comandos livres'],
+                    ['TTS', 'Piper TTS (vozes pt_BR em CPU)']
+                ],
+                cost: 'Baixo / Local',
+                latency: '600 ms – 1.2 s',
+                privacy: 'Local por padrão',
+                snippetLabel: 'Como funciona o roteamento inteligente',
+                snippet: `Comando: "Apague as luzes da sala"\n  └─► 1. Intenção local rápida (zero LLM, < 200 ms)\n\nComando: "Vou sair em 10 min, o que preciso levar?"\n  └─► 2. Fallback para LLM (clima + agenda + trânsito)\n        └─► Responde via Piper TTS no satélite da sala`
+            }
+        };
+
+        // Render Pipeline Stage Detail
+        const pipeDetail = document.getElementById('pipe-detail');
+        const pipeButtons = document.querySelectorAll('.pipe-node');
+
+        function renderStage(key) {
+            const stage = STAGES[key];
+            if (!stage) return;
+            pipeDetail.innerHTML = `
+                <div>
+                    <h3>${stage.title}</h3>
+                    <p>${stage.summary}</p>
+                    <ul class="pipe-bullets">
+                        ${stage.bullets.map(b => `<li>${b}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="pipe-meta">
+                    <div>
+                        <div class="meta-row-label">Latência típica</div>
+                        <div class="meta-row-val">${stage.latency}</div>
+                    </div>
+                    <div>
+                        <div class="meta-row-label">Principais escolhas</div>
+                        <div class="meta-row-val">${stage.recommended}</div>
+                    </div>
+                    <div>
+                        <div class="meta-row-label">Ponto de atenção</div>
+                        <div class="meta-row-val" style="color: var(--text-secondary); font-weight: 400;">${stage.pitfall}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        pipeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                pipeButtons.forEach(b => b.setAttribute('aria-selected', 'false'));
+                btn.setAttribute('aria-selected', 'true');
+                renderStage(btn.dataset.stage);
+            });
+        });
+        renderStage('wake');
+
+        // Render Catalog
+        const catalogGrid = document.getElementById('catalog-grid');
+        const searchInput = document.getElementById('search-input');
+        const catButtons = document.querySelectorAll('.filter-btn');
+        const licButtons = document.querySelectorAll('.license-tab');
+
+        let activeCat = 'todos';
+        let activeLic = 'todos';
+
+        const LIC_LABELS = {
+            oss: { text: 'Open Source', cls: 'badge-oss' },
+            prop: { text: 'API Comercial', cls: 'badge-prop' },
+            hybrid: { text: 'Híbrido', cls: 'badge-hybrid' }
+        };
+
+        function renderCatalog() {
+            const query = searchInput.value.trim().toLowerCase();
+            const filtered = CATALOG.filter(item => {
+                const matchCat = activeCat === 'todos' || item.cat === activeCat;
+                const matchLic = activeLic === 'todos' || item.lic === activeLic;
+                const matchQuery = !query ||
+                    item.name.toLowerCase().includes(query) ||
+                    item.desc.toLowerCase().includes(query) ||
+                    item.catLabel.toLowerCase().includes(query) ||
+                    item.highlight.toLowerCase().includes(query);
+                return matchCat && matchLic && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                catalogGrid.innerHTML = `
+                    <div class="empty-state">
+                        Nenhuma ferramenta ou modelo encontrado para esse filtro.
+                        Tente limpar a busca ou selecionar "Todos".
+                    </div>
+                `;
+                return;
+            }
+
+            catalogGrid.innerHTML = filtered.map(item => {
+                const lic = LIC_LABELS[item.lic];
+                return `
+                    <article class="tool-card">
+                        <div class="tool-top">
+                            <div>
+                                <div class="tool-name">${item.name}</div>
+                                <div class="tool-cat">${item.catLabel}</div>
+                            </div>
+                            <span class="badge ${lic.cls}">${lic.text}</span>
+                        </div>
+                        <p class="tool-desc">${item.desc}</p>
+                        <div class="tool-footer">
+                            <span class="tool-highlight">${item.highlight}</span>
+                            <a class="tool-link" href="${item.url}" target="_blank" rel="noopener noreferrer">
+                                Acessar →
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        catButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                catButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeCat = btn.dataset.cat;
+                renderCatalog();
+            });
+        });
+
+        licButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                licButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeLic = btn.dataset.lic;
+                renderCatalog();
+            });
+        });
+
+        searchInput.addEventListener('input', renderCatalog);
+        renderCatalog();
+
+        // Render Stacks
+        const stackPanel = document.getElementById('stack-panel');
+        const stackButtons = document.querySelectorAll('.stack-btn');
+
+        function renderStack(key) {
+            const stack = STACKS[key];
+            if (!stack) return;
+            stackPanel.innerHTML = `
+                <div>
+                    <h3>${stack.title}</h3>
+                    <p>${stack.desc}</p>
+                    <div class="stack-layers">
+                        ${stack.layers.map(([k, v]) => `
+                            <div class="stack-layer">
+                                <span class="stack-layer-key">${k}</span>
+                                <span class="stack-layer-val">${v}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="stack-aside">
+                    <div class="stat-box">
+                        <div class="stat-cell">
+                            <small>Custo</small>
+                            <strong>${stack.cost}</strong>
+                        </div>
+                        <div class="stat-cell">
+                            <small>Latência</small>
+                            <strong>${stack.latency}</strong>
+                        </div>
+                        <div class="stat-cell">
+                            <small>Privacidade</small>
+                            <strong>${stack.privacy}</strong>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="code-caption">${stack.snippetLabel}</div>
+                        <pre class="code-box">${stack.snippet}</pre>
+                    </div>
+                </div>
+            `;
+        }
+
+        stackButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                stackButtons.forEach(b => b.setAttribute('aria-selected', 'false'));
+                btn.setAttribute('aria-selected', 'true');
+                renderStack(btn.dataset.stack);
+            });
+        });
+        renderStack('local');
+
+        // Mobile Navigation
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('nav-links');
+
+        menuToggle.addEventListener('click', () => {
+            const open = navLinks.classList.toggle('open');
+            menuToggle.setAttribute('aria-expanded', String(open));
+        });
+
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('open');
+                menuToggle.setAttribute('aria-expanded', 'false');
+            });
+        });
+    </script>
 </body>
 </html>
