@@ -633,6 +633,33 @@
             color: var(--hybrid);
         }
 
+        .badge-free {
+            background: rgba(45, 212, 191, 0.14);
+            color: #2dd4bf;
+        }
+
+        .catalog-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.35rem;
+            color: var(--text-muted);
+            font-size: 0.84rem;
+            font-family: var(--font-mono);
+        }
+
+        .tool-free-note {
+            font-size: 0.8rem;
+            color: #5eead4;
+            background: rgba(45, 212, 191, 0.08);
+            border: 1px solid rgba(45, 212, 191, 0.22);
+            border-radius: var(--radius-sm);
+            padding: 0.42rem 0.65rem;
+            line-height: 1.4;
+        }
+
         .tool-desc {
             color: var(--text-secondary);
             font-size: 0.91rem;
@@ -1171,11 +1198,17 @@
                     <input class="search-input" id="search-input" type="search" placeholder="Buscar (ex: Whisper, LiveKit, Kokoro)..." aria-label="Buscar ferramentas e modelos">
                 </div>
 
-                <div class="license-tabs" id="license-filters" role="group" aria-label="Filtrar por licença">
-                    <button class="license-tab active" type="button" data-lic="todos">Todas as licenças</button>
+                <div class="license-tabs" id="license-filters" role="group" aria-label="Filtrar por licença ou plano">
+                    <button class="license-tab active" type="button" data-lic="todos">Todas</button>
+                    <button class="license-tab" type="button" data-lic="free">API Gratuita / Free Tier</button>
                     <button class="license-tab" type="button" data-lic="oss">Open Source</button>
                     <button class="license-tab" type="button" data-lic="prop">API Comercial</button>
                     <button class="license-tab" type="button" data-lic="hybrid">Híbrido</button>
+                </div>
+
+                <div class="catalog-meta">
+                    <span id="catalog-count">Carregando catálogo…</span>
+                    <span>* Limites de planos gratuitos mudam com frequência; confirme na documentação oficial.</span>
                 </div>
 
                 <div class="catalog-grid" id="catalog-grid">
@@ -1248,7 +1281,7 @@
             <div class="container">
                 <div class="section-head">
                     <p class="section-kicker">Na prática</p>
-                    <h2>3 stacks prontas para montar o seu Jarvis</h2>
+                    <h2>4 stacks prontas para montar o seu Jarvis</h2>
                     <p>
                         Em vez de tentar combinar tudo de uma vez, escolha o perfil que combina com o seu hardware,
                         orçamento e necessidade de privacidade.
@@ -1258,6 +1291,9 @@
                 <div class="stack-switcher" role="tablist" aria-label="Perfis de arquitetura">
                     <button class="stack-btn" role="tab" type="button" aria-selected="true" data-stack="local">
                         100% Local &amp; Privado (OSS)
+                    </button>
+                    <button class="stack-btn" role="tab" type="button" aria-selected="false" data-stack="free_cloud">
+                        Grátis na Nuvem (Zero GPU)
                     </button>
                     <button class="stack-btn" role="tab" type="button" aria-selected="false" data-stack="realtime">
                         Ultra-Baixa Latência (Nuvem)
@@ -1711,7 +1747,190 @@
                 lic: 'hybrid',
                 desc: 'Engine comercial com plano gratuito para uso pessoal, muito precisa e com baixíssimo consumo em microcontroladores e desktop.',
                 highlight: 'Alta precisão · Borda',
+                freeNote: 'Plano gratuito disponível para uso pessoal / testes.',
                 url: 'https://picovoice.ai/platform/porcupine/'
+            },
+
+            // APIs Gratuitas / Free Tier (LLM, STT, TTS, Infra)
+            {
+                name: 'Google AI Studio (Gemini API)',
+                cat: 'llm',
+                catLabel: 'API LLM Gratuita',
+                lic: 'free',
+                desc: 'Acesso gratuito para desenvolvimento e prototipagem aos modelos Gemini Flash (ótimos para voz, multimodalidade e function calling).',
+                highlight: 'Free Tier · Multimodal',
+                freeNote: 'Tier gratuito com rate limits diários e por minuto.',
+                url: 'https://aistudio.google.com/'
+            },
+            {
+                name: 'Groq Cloud API (LLM)',
+                cat: 'llm',
+                catLabel: 'API LLM Gratuita',
+                lic: 'free',
+                desc: 'Inferência ultrarrápida em LPUs rodando modelos open source (Llama, Qwen, Mistral) com endpoint compatível com OpenAI — excelente para voz.',
+                highlight: 'Ultra-rápido · OpenAI-compat',
+                freeNote: 'Plano gratuito com limite de requisições e tokens.',
+                url: 'https://console.groq.com/'
+            },
+            {
+                name: 'OpenRouter (:free)',
+                cat: 'llm',
+                catLabel: 'API LLM Gratuita',
+                lic: 'free',
+                desc: 'Gateway único compatível com OpenAI que reúne dezenas de modelos com sufixo :free, ideal para testar rápido e configurar fallback automático.',
+                highlight: 'Multi-modelo · Fallback',
+                freeNote: 'Diversos modelos marcados como :free com rate limit.',
+                url: 'https://openrouter.ai/models?max_price=0'
+            },
+            {
+                name: 'Cerebras Inference',
+                cat: 'llm',
+                catLabel: 'API LLM Gratuita',
+                lic: 'free',
+                desc: 'Aceleradores dedicados que entregam centenas a milhares de tokens por segundo em modelos abertos, reduzindo drasticamente a espera na conversa.',
+                highlight: 'Altíssima velocidade · LPU/WSE',
+                freeNote: 'Oferece tier gratuito para desenvolvedores.',
+                url: 'https://cloud.cerebras.ai/'
+            },
+            {
+                name: 'Cloudflare Workers AI',
+                cat: 'llm',
+                catLabel: 'API LLM & STT Gratuita',
+                lic: 'free',
+                desc: 'Executa LLMs abertos, Whisper e embeddings na rede global da Cloudflare via REST API, ótimo para bots leves e serverless.',
+                highlight: 'Edge · Serverless',
+                freeNote: 'Cota diária gratuita de Neurons em todas as contas.',
+                url: 'https://developers.cloudflare.com/workers-ai/'
+            },
+            {
+                name: 'GitHub Models',
+                cat: 'llm',
+                catLabel: 'API LLM Gratuita',
+                lic: 'free',
+                desc: 'Permite testar e prototipar com múltiplos modelos de ponta usando apenas o seu token pessoal do GitHub, sem configurar billing separado.',
+                highlight: 'Prototipagem · Conta GitHub',
+                freeNote: 'Gratuito para testes e desenvolvimento com rate limits.',
+                url: 'https://github.com/marketplace/models'
+            },
+            {
+                name: 'Mistral API (Experiment)',
+                cat: 'llm',
+                catLabel: 'API LLM Gratuita',
+                lic: 'free',
+                desc: 'Plano experimental gratuito da Mistral para usar modelos rápidos e com bom suporte a português e chamada de funções.',
+                highlight: 'Bom PT-BR · Tool calling',
+                freeNote: 'Plano Experiment gratuito com limites de taxa.',
+                url: 'https://console.mistral.ai/'
+            },
+            {
+                name: 'SambaNova Cloud',
+                cat: 'llm',
+                catLabel: 'API LLM Gratuita',
+                lic: 'free',
+                desc: 'Plataforma de inferência de alta velocidade para modelos open source grandes, compatível com o SDK da OpenAI.',
+                highlight: 'Baixa latência · OSS',
+                freeNote: 'Tier gratuito para testes e protótipos de API.',
+                url: 'https://cloud.sambanova.ai/'
+            },
+            {
+                name: 'Groq Whisper API',
+                cat: 'stt',
+                catLabel: 'API STT Gratuita',
+                lic: 'free',
+                desc: 'Transcrição quase instantânea usando Whisper Large v3 / Turbo via endpoint audio/transcriptions (compatível com OpenAI).',
+                highlight: 'Muito rápido · PT-BR',
+                freeNote: 'Incluído no free tier da Groq com limites de áudio.',
+                url: 'https://console.groq.com/docs/speech-to-text'
+            },
+            {
+                name: 'Deepgram (Créditos Iniciais)',
+                cat: 'stt',
+                catLabel: 'API STT & TTS Gratuita',
+                lic: 'free',
+                desc: 'Ideal para testar Nova-3 (streaming em tempo real) e vozes Aura sem custo inicial em projetos pessoais e provas de conceito.',
+                highlight: 'Streaming · WebSocket',
+                freeNote: 'Créditos gratuitos ao criar a conta para testes.',
+                url: 'https://deepgram.com/pricing'
+            },
+            {
+                name: 'AssemblyAI (Créditos Iniciais)',
+                cat: 'stt',
+                catLabel: 'API STT Gratuita',
+                lic: 'free',
+                desc: 'Transcrição precisa com diarização, pontuação e API simples em Python/JS para validar pipelines de voz.',
+                highlight: 'Diarização · Streaming',
+                freeNote: 'Créditos gratuitos iniciais para novos usuários.',
+                url: 'https://www.assemblyai.com/pricing'
+            },
+            {
+                name: 'Web Speech API (SpeechRecognition)',
+                cat: 'stt',
+                catLabel: 'STT no Navegador',
+                lic: 'free',
+                desc: 'Reconhecimento de fala nativo do navegador (sem chave de API nem backend). Ótimo para fazer um Jarvis web funcionar em minutos.',
+                highlight: 'Zero config · Browser',
+                freeNote: '100% gratuito no navegador (suporte varia por browser).',
+                url: 'https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API'
+            },
+            {
+                name: 'Edge TTS (edge-tts)',
+                cat: 'tts',
+                catLabel: 'TTS Gratuito (Python)',
+                lic: 'free',
+                desc: 'Biblioteca Python gratuita que acessa vozes neurais de ótima qualidade (incluindo pt-BR muito natural) sem GPU e sem chave de API.',
+                highlight: 'Ótimo PT-BR · Sem GPU',
+                freeNote: 'Grátis para uso pessoal/protótipo (API não oficial).',
+                url: 'https://github.com/rany2/edge-tts'
+            },
+            {
+                name: 'Web Speech Synthesis',
+                cat: 'tts',
+                catLabel: 'TTS no Navegador',
+                lic: 'free',
+                desc: 'API nativa de síntese de voz do navegador para falar respostas em português imediatamente, sem custo nem latência de servidor.',
+                highlight: 'Zero custo · Nativo',
+                freeNote: '100% gratuito direto no frontend.',
+                url: 'https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis'
+            },
+            {
+                name: 'Google Cloud / Azure Speech (Free)',
+                cat: 'tts',
+                catLabel: 'API TTS & STT Gratuita',
+                lic: 'free',
+                desc: 'Serviços oficiais com cotas mensais gratuitas recorrentes para síntese e reconhecimento de voz com vozes pt-BR estáveis.',
+                highlight: 'Estável · Vozes PT-BR',
+                freeNote: 'Cota mensal gratuita (F0 no Azure / free tier GCP).',
+                url: 'https://azure.microsoft.com/en-us/pricing/details/cognitive-services/speech-services/'
+            },
+            {
+                name: 'ElevenLabs / Cartesia (Free Tier)',
+                cat: 'tts',
+                catLabel: 'API TTS Gratuita',
+                lic: 'free',
+                desc: 'Permitem gerar e testar vozes ultrarrealistas e streaming de baixíssimo TTFB gratuitamente antes de decidir por um plano pago.',
+                highlight: 'Realismo topo · Streaming',
+                freeNote: 'Cota/créditos mensais gratuitos para prototipagem.',
+                url: 'https://elevenlabs.io/pricing'
+            },
+            {
+                name: 'LiveKit Cloud (Build Plan)',
+                cat: 'framework',
+                catLabel: 'Infra WebRTC Gratuita',
+                lic: 'free',
+                desc: 'Servidor WebRTC gerenciado para rodar agentes de voz em tempo real com cancelamento de eco, sem precisar subir infraestrutura própria.',
+                highlight: 'WebRTC · Full-duplex',
+                freeNote: 'Plano Build gratuito mensal para projetos e testes.',
+                url: 'https://livekit.io/pricing'
+            },
+            {
+                name: 'Tavily / Brave Search API',
+                cat: 'local',
+                catLabel: 'Ferramenta / Busca Web',
+                lic: 'free',
+                desc: 'Dê acesso à internet em tempo real para o seu Jarvis via tool calling, pesquisando notícias, clima e fatos atualizados.',
+                highlight: 'Tool Calling · Busca IA',
+                freeNote: 'Planos gratuitos com cota mensal de buscas.',
+                url: 'https://tavily.com/'
             }
         ];
 
@@ -1732,6 +1951,23 @@
                 privacy: 'Total (offline)',
                 snippetLabel: 'Exemplo de execução local (terminal)',
                 snippet: `# 1. Subir o cérebro local\nollama pull qwen3:8b\nollama serve\n\n# 2. Instalar componentes de voz\npip install pipecat-ai faster-whisper silero-vad\n\n# 3. Conectar MCPs locais (arquivos, agenda, scripts)\n# Tudo roda na sua GPU sem enviar áudio à nuvem.`
+            },
+            free_cloud: {
+                title: 'Stack 100% Gratuita na Nuvem (Zero GPU)',
+                desc: 'Perfeita para começar hoje em qualquer notebook ou servidor barato usando apenas APIs com free tier e ferramentas gratuitas.',
+                layers: [
+                    ['Wake Word / VAD', 'openWakeWord + Silero VAD (ou botão Push-to-Talk)'],
+                    ['STT', 'Groq Whisper API (ou Web Speech API no navegador)'],
+                    ['LLM', 'Google AI Studio (Gemini Flash) ou Groq Cloud'],
+                    ['Fallback LLM', 'OpenRouter (:free) ou Cerebras'],
+                    ['TTS', 'Edge TTS (pt-BR natural) ou Web Speech Synthesis'],
+                    ['Busca Web', 'Tavily / Brave Search API (free tier)']
+                ],
+                cost: 'R$ 0 (Free Tier)',
+                latency: '500 ms – 1.1 s',
+                privacy: 'APIs externas',
+                snippetLabel: 'Exemplo de pipeline gratuito (Python)',
+                snippet: `# 1. Instalar cliente OpenAI-compatível + TTS grátis\npip install openai edge-tts\n\n# 2. Apontar para Groq ou Gemini (endpoint compatível)\n# LLM:  https://api.groq.com/openai/v1\n# STT:  whisper-large-v3-turbo (Groq free tier)\n# TTS:  edge-tts --voice pt-BR-AntonioNeural\n# Busca: Tavily / Brave Search API (free tier)`
             },
             realtime: {
                 title: 'Stack Ultra-Baixa Latência (Nuvem / Produção)',
@@ -1812,6 +2048,7 @@
 
         // Render Catalog
         const catalogGrid = document.getElementById('catalog-grid');
+        const catalogCount = document.getElementById('catalog-count');
         const searchInput = document.getElementById('search-input');
         const catButtons = document.querySelectorAll('.filter-btn');
         const licButtons = document.querySelectorAll('.license-tab');
@@ -1820,6 +2057,7 @@
         let activeLic = 'todos';
 
         const LIC_LABELS = {
+            free: { text: 'API Gratuita', cls: 'badge-free' },
             oss: { text: 'Open Source', cls: 'badge-oss' },
             prop: { text: 'API Comercial', cls: 'badge-prop' },
             hybrid: { text: 'Híbrido', cls: 'badge-hybrid' }
@@ -1834,15 +2072,20 @@
                     item.name.toLowerCase().includes(query) ||
                     item.desc.toLowerCase().includes(query) ||
                     item.catLabel.toLowerCase().includes(query) ||
-                    item.highlight.toLowerCase().includes(query);
+                    item.highlight.toLowerCase().includes(query) ||
+                    (item.freeNote && item.freeNote.toLowerCase().includes(query));
                 return matchCat && matchLic && matchQuery;
             });
+
+            if (catalogCount) {
+                catalogCount.textContent = `Mostrando ${filtered.length} de ${CATALOG.length} ferramentas e APIs`;
+            }
 
             if (filtered.length === 0) {
                 catalogGrid.innerHTML = `
                     <div class="empty-state">
                         Nenhuma ferramenta ou modelo encontrado para esse filtro.
-                        Tente limpar a busca ou selecionar "Todos".
+                        Tente limpar a busca ou selecionar "Todas".
                     </div>
                 `;
                 return;
@@ -1850,6 +2093,9 @@
 
             catalogGrid.innerHTML = filtered.map(item => {
                 const lic = LIC_LABELS[item.lic];
+                const freeNoteHtml = item.freeNote
+                    ? `<div class="tool-free-note">${item.freeNote}</div>`
+                    : '';
                 return `
                     <article class="tool-card">
                         <div class="tool-top">
@@ -1860,6 +2106,7 @@
                             <span class="badge ${lic.cls}">${lic.text}</span>
                         </div>
                         <p class="tool-desc">${item.desc}</p>
+                        ${freeNoteHtml}
                         <div class="tool-footer">
                             <span class="tool-highlight">${item.highlight}</span>
                             <a class="tool-link" href="${item.url}" target="_blank" rel="noopener noreferrer">
